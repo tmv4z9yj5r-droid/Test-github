@@ -3,7 +3,7 @@
 ## Filter English nouns containing "j"
 
 Run the Python script to download WordNet's English noun dictionary and print
-nouns that contain the letter `j` in any position:
+single-word nouns that contain the letter `j` in any position:
 
 ```bash
 python3 filter_j_nouns.py

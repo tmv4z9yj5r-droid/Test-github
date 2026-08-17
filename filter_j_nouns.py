@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Print English nouns that contain the letter "j".
 
-The script uses WordNet's noun index as the dictionary source. WordNet lemmas
-are dictionary-style entries, so multi-word nouns are represented with
-underscores (for example, ``jack-o'-lantern`` or ``jigsaw_puzzle``).
+The script uses WordNet's noun index as the dictionary source. It keeps single
+alphabetic noun words and skips phrase-like entries that WordNet represents
+with underscores.
 """
 
 from __future__ import annotations
@@ -68,8 +68,8 @@ def iter_wordnet_nouns(zip_path: Path) -> Iterable[str]:
 
 
 def filter_nouns_with_j(nouns: Iterable[str]) -> list[str]:
-    """Return unique nouns that contain the letter j in any position."""
-    return sorted({noun for noun in nouns if "j" in noun.lower()})
+    """Return unique single-word nouns that contain the letter j in any position."""
+    return sorted({noun for noun in nouns if noun.isalpha() and "j" in noun.lower()})
 
 
 def parse_args() -> argparse.Namespace:
