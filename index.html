@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b120c" />
+    <title>Mastermind Solver</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b120c'/%3E%3Ccircle cx='22' cy='24' r='10' fill='%23e23d3d'/%3E%3Ccircle cx='42' cy='24' r='10' fill='%23f0c419'/%3E%3Ccircle cx='22' cy='44' r='10' fill='%232fbf71'/%3E%3Ccircle cx='42' cy='44' r='10' fill='%233b82f6'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Outfit:wght@380;500;650&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <p class="eyebrow">Table-side codebreaker</p>
+        <h1>Mastermind Solver</h1>
+        <p class="lede">
+          Your friend hides the code. Play the suggested guess, tap the black and white pegs they give you, and keep going until the secret is cracked.
+        </p>
+      </header>
+
+      <main class="layout">
+        <section class="panel guess-panel" aria-labelledby="guess-heading">
+          <div class="panel-head">
+            <div>
+              <p class="kicker" id="turn-label">Guess 1</p>
+              <h2 id="guess-heading">Play this code</h2>
+            </div>
+            <p class="remain" id="remain-label">1,296 codes left</p>
+          </div>
+
+          <div class="suggested" id="suggested-guess" aria-live="polite"></div>
+          <p class="hint" id="guess-hint">Classic opening: two pairs. It splits the 1,296 possible codes faster than four random colors.</p>
+
+          <div class="feedback" id="feedback-box">
+            <h3>What did they score?</h3>
+            <div class="score-row">
+              <div class="score-control">
+                <span class="score-name"><i class="peg black"></i> Black <small>right color, right spot</small></span>
+                <div class="stepper">
+                  <button type="button" class="step" data-score="black" data-delta="-1" aria-label="Fewer black pegs">−</button>
+                  <strong id="black-count">0</strong>
+                  <button type="button" class="step" data-score="black" data-delta="1" aria-label="More black pegs">+</button>
+                </div>
+              </div>
+              <div class="score-control">
+                <span class="score-name"><i class="peg white"></i> White <small>right color, wrong spot</small></span>
+                <div class="stepper">
+                  <button type="button" class="step" data-score="white" data-delta="-1" aria-label="Fewer white pegs">−</button>
+                  <strong id="white-count">0</strong>
+                  <button type="button" class="step" data-score="white" data-delta="1" aria-label="More white pegs">+</button>
+                </div>
+              </div>
+            </div>
+            <p class="error" id="error" hidden></p>
+            <div class="actions">
+              <button type="button" class="primary" id="submit-feedback">Lock in score</button>
+              <button type="button" class="ghost" id="undo" disabled>Undo</button>
+            </div>
+          </div>
+
+          <div class="solved" id="solved" hidden>
+            <p class="kicker">Cracked</p>
+            <h2 id="solved-title">You got it</h2>
+            <p id="solved-copy"></p>
+            <button type="button" class="primary" id="play-again">New game</button>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Board</h2>
+              <button type="button" class="text-btn" id="reset">Reset</button>
+            </div>
+            <ol class="history" id="history"></ol>
+            <p class="empty" id="history-empty">No scores yet. Play the guess above, then enter the pegs.</p>
+          </section>
+
+          <section class="panel">
+            <h2>Still possible</h2>
+            <div class="candidates" id="candidates"></div>
+          </section>
+
+          <section class="panel">
+            <h2>Game setup</h2>
+            <form class="setup" id="setup">
+              <label>
+                Holes
+                <select id="pegs">
+                  <option value="4" selected>4 · classic</option>
+                  <option value="5">5 · super</option>
+                </select>
+              </label>
+              <label>
+                Colors
+                <select id="colors">
+                  <option value="6" selected>6 · classic</option>
+                  <option value="8">8 · super</option>
+                </select>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="duplicates" checked />
+                Repeated colors allowed
+              </label>
+              <button type="submit" class="ghost full">Apply and start over</button>
+            </form>
+            <ol class="legend" id="legend"></ol>
+          </section>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
