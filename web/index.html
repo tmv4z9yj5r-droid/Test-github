@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mastermind Solver</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dots" aria-hidden="true">
+          <span style="background:#E5484D"></span>
+          <span style="background:#30A46C"></span>
+          <span style="background:#3B82F6"></span>
+          <span style="background:#F5C438"></span>
+        </div>
+        <div>
+          <h1>Mastermind Solver</h1>
+          <p>Optimal code-breaker &amp; interactive board for playing with friends</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-letters">Labels: On</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-settings">Settings</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-guide">How to Play</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Game Mode">
+      <button type="button" class="mode-tab active" data-mode="guesser" role="tab" aria-selected="true">
+        <div class="mode-tab-title">
+          <span>Guesser / Solver</span>
+          <span class="mode-tab-badge">Beat a Friend</span>
+        </div>
+        <p class="mode-tab-desc">Your friend holds the secret. Enter black &amp; white pegs for optimal next moves.</p>
+      </button>
+      <button type="button" class="mode-tab" data-mode="setter" role="tab" aria-selected="false">
+        <div class="mode-tab-title">
+          <span>Code-Setter</span>
+          <span class="mode-tab-badge">Play vs AI</span>
+        </div>
+        <p class="mode-tab-desc">Break the computer's hidden secret code with optional solver hints.</p>
+      </button>
+      <button type="button" class="mode-tab" data-mode="passplay" role="tab" aria-selected="false">
+        <div class="mode-tab-title">
+          <span>Pass &amp; Play</span>
+          <span class="mode-tab-badge">2 Players</span>
+        </div>
+        <p class="mode-tab-desc">Set a secret for a friend on this screen, or copy a challenge link to text them.</p>
+      </button>
+    </nav>
+
+    <section id="settings-panel" class="panel hidden" style="margin-bottom:20px;">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Game Settings</h2>
+          <p class="panel-subtitle">Changing rules starts a fresh board.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-settings">Done</button>
+      </div>
+      <div class="settings-grid">
+        <div class="field">
+          <label for="opt-length">Code Length</label>
+          <select id="opt-length">
+            <option value="3">3 pegs</option>
+            <option value="4" selected>4 pegs (Classic)</option>
+            <option value="5">5 pegs</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-colors">Number of Colors</label>
+          <select id="opt-colors">
+            <option value="4">4 colors</option>
+            <option value="5">5 colors</option>
+            <option value="6" selected>6 colors (Classic)</option>
+            <option value="7">7 colors</option>
+            <option value="8">8 colors</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="opt-max-guesses">Max Guesses</label>
+          <select id="opt-max-guesses">
+            <option value="8">8 turns</option>
+            <option value="10" selected>10 turns (Classic)</option>
+            <option value="12">12 turns</option>
+          </select>
+        </div>
+        <label class="checkbox-field">
+          <input type="checkbox" id="opt-duplicates" checked>
+          <span>Allow duplicate colors</span>
+        </label>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="panel" id="main-panel"></section>
+      <aside class="panel" id="side-panel"></aside>
+    </main>
+  </div>
+
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title" id="guide-title">How to Play Mastermind with Friends</h2>
+          <p class="panel-subtitle">Quick rules &amp; multiplayer workflows</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-guide">Close</button>
+      </div>
+
+      <h3 style="margin:0 0 8px;font-size:0.95rem;">Feedback Pegs</h3>
+      <ul class="guide-list">
+        <li><strong>Black peg</strong> — right color in the <strong>exact right position</strong>.</li>
+        <li><strong>White peg</strong> — right color, but in the <strong>wrong position</strong>.</li>
+        <li>Each peg in the secret counts at most once (black matches are counted before white matches).</li>
+      </ul>
+
+      <hr class="section-divider">
+
+      <h3 style="margin:0 0 8px;font-size:0.95rem;">3 Ways to Play with Friends</h3>
+      <ul class="guide-list">
+        <li><strong>On a Call, Board, or Text (Guesser / Solver tab):</strong> Your friend picks a secret code. Read out or click <em>Copy Guess</em> on the solver's optimal move, then tap the Black and White peg counts they report back. Minimax guarantees breaking any classic 4-peg, 6-color code in <strong>5 guesses or fewer</strong>.</li>
+        <li><strong>Same Screen (Pass &amp; Play tab):</strong> Player 1 picks a secret and clicks <em>Lock Secret</em>, then hands the device to Player 2. The app scores every guess automatically with zero human counting errors.</li>
+        <li><strong>Remote Challenge Link (Pass &amp; Play tab):</strong> Set a secret and click <em>Copy Challenge Link</em> to text or message a friend — opening the link loads your hidden secret directly on their screen.</li>
+      </ul>
+
+      <hr class="section-divider">
+
+      <h3 style="margin:0 0 8px;font-size:0.95rem;">Keyboard Shortcuts</h3>
+      <p class="small-note">
+        Press color letters (<span class="kbd">R</span> <span class="kbd">G</span> <span class="kbd">B</span> <span class="kbd">Y</span> <span class="kbd">O</span> <span class="kbd">P</span> <span class="kbd">C</span> <span class="kbd">W</span>) to place pegs, <span class="kbd">Backspace</span> to delete, and <span class="kbd">Enter</span> to submit.
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="solver.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
