@@ -5,9 +5,10 @@ const storageKey = 'pegpilot-v1';
 let rules, solver, remaining, rows, current;
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
-const peg = id => `<i aria-hidden="true" class="peg ${colors[id].toLowerCase()}"></i>`;
+const peg = (id, label = '') =>
+  `<i aria-hidden="true" class="peg ${colors[id].toLowerCase()}" title="${colors[id]}">${label}</i>`;
 const mini = code => `<div class="mini" role="img" aria-label="${code.map(i => colors[i]).join(', ')}">
-  ${code.map(peg).join('')}</div>`;
+  ${code.map(i => peg(i, colors[i] === 'Black' ? 'Bk' : colors[i][0])).join('')}</div>`;
 const same = (a, b) => a.every((color, i) => color === b[i]);
 const won = () => rows.at(-1)?.exact === rules.slots;
 const certain = () => remaining.length === 1 && same(current.guess, remaining[0]);
@@ -191,7 +192,7 @@ function editGuess(position = 0) {
     select((position + 1) % rules.slots);
   });
   $('apply').onclick = () => {
-    if (!same(draft, current.guess)) current.custom = true;
+    current.custom = !same(draft, solver.suggest(remaining));
     current.guess = draft;
     closeModal();
     render();
@@ -271,7 +272,7 @@ $('guide').onclick = $('explain').onclick = () => {
       <li>Match your board in <strong>Settings</strong>. Ask your friend to choose a secret code.</li>
       <li>Play the suggested colors from left to right. If you already made a guess, use <strong>Edit guess</strong> to enter it.</li>
       <li>Count <strong>exact matches</strong> first (black). Then count matching colors in the wrong position (white). Count each peg only once, even for repeats. Leave both at zero if nothing matched.</li>
-      <li>Choose <strong>Get next guess</strong> and repeat. Use <strong>Undo</strong> to fix a mistake.</li>
+      <li>Choose <strong>Get next guess</strong> and repeat. <strong>Undo</strong> brings back the previous guess and its counts so you can correct them.</li>
     </ol>
     <p class="note">With 4 positions, 6 colors and repeats allowed, following every suggestion solves any code in at most 5 guesses. Some guesses test possibilities rather than try to win immediately.</p>
     <button id="got-it" class="primary">Got it</button>`);
