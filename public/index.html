@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fd">
+  <title>PegPilot · Mastermind Solver</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23ff474d'/%3E%3Ccircle cx='28' cy='8' r='8' fill='%23ffcc21'/%3E%3Ccircle cx='8' cy='28' r='8' fill='%233881ff'/%3E%3Ccircle cx='28' cy='28' r='8' fill='%2320c887'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="solver.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12.4 12.2 12 12.7 12 14m0 3h.01"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3.5 10a8.8 8.8 0 1 1 .8 6M3.5 4v6h6"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15.5 12-12a2.1 2.1 0 0 1 3 0L20.5 5a2.1 2.1 0 0 1 0 3l-12 12L3 21zM14 5.5l4.5 4.5"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9h.01"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 6M3 5v5h5m4-3v5l3.5 2"/></symbol>
+    <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5m-5-5h12a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <i class="peg red"></i><i class="peg yellow"></i>
+          <i class="peg blue"></i><i class="peg green"></i>
+        </span>PegPilot
+      </div>
+      <button id="guide" aria-label="How to use"><svg><use href="#help"/></svg><span>How to use</span></button>
+      <button id="settings" aria-label="Settings"><svg><use href="#sliders"/></svg><span>Settings</span></button>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Mastermind Solver</h1>
+      <p>Play the suggested guess, then enter your friend’s feedback.</p>
+      <button id="new-game" class="outline"><svg><use href="#reset"/></svg>New game</button>
+    </div>
+    <div class="workspace">
+      <section class="panel controls">
+        <div class="row">
+          <h2 id="guess-title">Suggested guess</h2>
+          <span id="turn" class="tag"></span>
+          <button id="edit" class="link"><svg><use href="#pencil"/></svg>Edit guess</button>
+        </div>
+        <div id="guess" class="tray" aria-live="polite"></div>
+        <div id="feedback">
+          <div class="row">
+            <h2>Feedback</h2>
+            <button id="explain" aria-label="How to count feedback"><svg><use href="#info"/></svg></button>
+          </div>
+          <div class="score">
+            <i class="peg black"></i>
+            <div><h3>Exact matches</h3><p>Right color, right position</p></div>
+            <div class="stepper">
+              <button aria-label="Decrease exact matches" data-change="-1" data-type="exact"><svg><use href="#minus"/></svg></button>
+              <output id="exact" aria-label="Exact matches">0</output>
+              <button aria-label="Increase exact matches" data-change="1" data-type="exact"><svg><use href="#plus"/></svg></button>
+            </div>
+          </div>
+          <div class="score">
+            <i class="peg white"></i>
+            <div><h3>Color only</h3><p>Right color, wrong position</p></div>
+            <div class="stepper">
+              <button aria-label="Decrease color only" data-change="-1" data-type="misplaced"><svg><use href="#minus"/></svg></button>
+              <output id="misplaced" aria-label="Color only">0</output>
+              <button aria-label="Increase color only" data-change="1" data-type="misplaced"><svg><use href="#plus"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <p id="error" role="alert"></p>
+        <p id="success" hidden></p>
+        <button id="next" class="primary"></button>
+      </section>
+      <section class="panel history">
+        <div class="row">
+          <svg><use href="#clock"/></svg><h2>Guess history</h2>
+          <button id="back" class="link"><svg><use href="#undo"/></svg>Undo</button>
+        </div>
+        <div id="empty">
+          <img src="pilot.svg" width="210" height="154" alt="">
+          <h3>No guesses yet</h3>
+          <p>Your guesses and feedback<br>will appear here.</p>
+        </div>
+        <ol id="log" aria-label="Previous guesses, newest first"></ol>
+        <button id="remaining" aria-haspopup="dialog">
+          <svg><use href="#layers"/></svg>Possible codes
+          <strong id="count"></strong><svg><use href="#chevron"/></svg>
+        </button>
+      </section>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="row">
+      <h2 id="modal-title"></h2>
+      <button id="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+  <noscript>Enable JavaScript to use PegPilot.</noscript>
+</body>
+</html>
