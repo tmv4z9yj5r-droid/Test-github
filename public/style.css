@@ -195,8 +195,8 @@ h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
 .primary:hover { filter: brightness(1.055); box-shadow: 0 5px 12px #6644cd40; }
 .primary:disabled { color: white; opacity: .55; }
 #error { color: #af334b; margin-top: 8px; font-size: 14px; }
+.controls:has(#feedback[hidden]) .tray { flex-grow: 1; }
 #success {
-  margin: auto 0 0;
   padding: 14px;
   text-align: center;
   font-weight: 650;
@@ -233,6 +233,7 @@ h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }
   font: 800 11px "DM Sans", sans-serif;
   color: #17152b;
 }
+.mini .red, .mini .blue { color: #05061a; text-shadow: 0 0 3px #ffffffbf; }
 .mini .black, .mini .purple { color: white; text-shadow: 0 1px 2px #291f65; }
 .result { display: flex; gap: 6px; align-items: center; color: var(--ink); }
 .result:first-of-type { margin-left: auto; }
@@ -333,6 +334,8 @@ input { width: 21px; height: 21px; accent-color: var(--purple); }
 }
 @media (max-width: 380px) {
   .panel, dialog { padding: 13px; }
+  .tray button, #content .tray button { font-size: 12px; }
+  h1 { font-size: 6.2vw; }
   .link svg { display: none; }
   .score { gap: 6px; }
   .score .peg { width: 18px; }

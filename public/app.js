@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const colors = ['Red', 'Blue', 'Green', 'Yellow', 'Orange', 'Purple', 'Black', 'White'];
 const defaults = { slots: 4, colors: [0, 1, 2, 3, 4, 5], repeats: true };
 const storageKey = 'pegpilot-v1';
-let rules, solver, remaining, rows, current;
+let rules, solver, remaining, rows, current, suggestion;
 
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const peg = (id, label = '') =>
@@ -21,8 +21,9 @@ function save() {
   }
 }
 
-function suggest() {
-  current = { guess: solver.suggest(remaining), exact: 0, misplaced: 0 };
+function suggest(draft) {
+  suggestion = solver.suggest(remaining);
+  current = draft ?? { guess: suggestion, exact: 0, misplaced: 0 };
 }
 
 function start(options, history = [], draft = null) {
@@ -30,8 +31,7 @@ function start(options, history = [], draft = null) {
   solver = new Solver(rules);
   rows = history;
   remaining = rows.reduce((codes, row) => solver.filter(codes, row), solver.codes);
-  if (draft) current = draft;
-  else suggest();
+  suggest(draft);
   render();
 }
 
@@ -90,7 +90,7 @@ function drawGuess(container, guess, onSelect, selected = null) {
 function render() {
   $('turn').textContent = `Turn ${rows.length + (won() ? 0 : 1)}`;
   $('guess-title').textContent = won() ? 'Code cracked!' : certain() ? 'Only possible code'
-    : current.custom ? 'Your guess' : 'Suggested guess';
+    : same(current.guess, suggestion) ? 'Suggested guess' : 'Your guess';
   $('edit').hidden = won() || certain();
   drawGuess($('guess'), current.guess, $('edit').hidden ? null : editGuess);
   $('feedback').hidden = won() || certain();
@@ -192,7 +192,6 @@ function editGuess(position = 0) {
     select((position + 1) % rules.slots);
   });
   $('apply').onclick = () => {
-    current.custom = !same(draft, solver.suggest(remaining));
     current.guess = draft;
     closeModal();
     render();
@@ -224,7 +223,7 @@ $('settings').onclick = () => {
     const draft = options();
     const minimum = draft.repeats ? 4 : Math.max(4, draft.slots);
     const changed = JSON.stringify(draft) !== JSON.stringify(rules);
-    const reset = changed && (rows.length || current.exact || current.misplaced || current.custom);
+    const reset = changed && (rows.length || current.exact || current.misplaced || !same(current.guess, suggestion));
     $('apply').disabled = active.size < minimum;
     $('apply').textContent = reset ? 'Save and start new game' : 'Save settings';
     $('settings-note').textContent = $('apply').disabled ? `Select at least ${minimum} colors.`
